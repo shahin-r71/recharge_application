@@ -1,13 +1,23 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const nextPath = (searchParams?.get("next") as string) || "/beneficiaries";
+  const [nextPath, setNextPath] = useState<string>("/beneficiaries");
+
+  // read query param on client only to avoid using useSearchParams during prerender
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get("next");
+      if (p) setNextPath(p);
+    } catch (e) {
+      // ignore in non-browser environments
+    }
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
